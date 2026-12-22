@@ -234,6 +234,73 @@ fn suffix_spoofed_host_is_rejected_not_suffix_matched() {
     ));
 }
 
+/// ホストは正しいが、それ以外の形が正規のリンクと異なるURLが拒否されること。
+fn assert_invalid_url(prefix: &str, expected_message: &str) {
+    let link = format!("{prefix}?to={CHECKSUM_ADDR}&master_currency_id=487&amount=0x1");
+    assert_eq!(
+        parse(&link),
+        Err(ParseError::InvalidUrl {
+            message: expected_message.to_string()
+        }),
+        "{link:?}"
+    );
+    assert!(!is_supported(&link), "{link:?}");
+}
+
+#[test]
+fn non_https_scheme_is_rejected() {
+    // `javascript:` を通すと、`is_supported` を信じてリンク先に使う利用側で
+    // XSSになる。タブや大文字でスキームを崩した表記はURLパーサーが正規化する。
+    for prefix in [
+        "javascript://link.expo2025-wallet.com/%0aalert(1)//",
+        "JavaScript://link.expo2025-wallet.com/pay",
+        " java\tscript://link.expo2025-wallet.com/pay",
+        "data://link.expo2025-wallet.com/pay",
+        "http://link.expo2025-wallet.com/pay",
+        "ftp://link.expo2025-wallet.com/pay",
+        "intent://link.expo2025-wallet.com/pay",
+    ] {
+        assert_invalid_url(prefix, "scheme must be https");
+    }
+}
+
+#[test]
+fn userinfo_is_rejected() {
+    for prefix in [
+        "https://evil.example@link.expo2025-wallet.com/pay",
+        "https://user:pw@link.expo2025-wallet.com/pay",
+        "https://:pw@link.expo2025-wallet.com/pay",
+    ] {
+        assert_invalid_url(prefix, "userinfo is not allowed");
+    }
+}
+
+#[test]
+fn non_default_port_is_rejected() {
+    assert_invalid_url(
+        "https://link.expo2025-wallet.com:8443/pay",
+        "port is not allowed",
+    );
+    // 既定ポートの明示はURLとして同一なので受理する。
+    assert!(is_supported(&format!(
+        "https://link.expo2025-wallet.com:443/pay?to={CHECKSUM_ADDR}&master_currency_id=487"
+    )));
+}
+
+#[test]
+fn path_other_than_pay_is_rejected() {
+    for prefix in [
+        "https://link.expo2025-wallet.com",
+        "https://link.expo2025-wallet.com/",
+        "https://link.expo2025-wallet.com/pay/",
+        "https://link.expo2025-wallet.com/PAY",
+        "https://link.expo2025-wallet.com/pay/../other",
+        "https://link.expo2025-wallet.com\\@evil.example/pay",
+    ] {
+        assert_invalid_url(prefix, "path must be /pay");
+    }
+}
+
 #[test]
 fn completely_unparseable_string_is_invalid_url() {
     assert!(matches!(
