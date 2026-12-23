@@ -20,6 +20,14 @@ const VALID_LINK =
 // isSupported
 assert.equal(isSupported(VALID_LINK), true, "isSupported should accept a valid HashPort link");
 assert.equal(isSupported("not a url"), false, "isSupported should reject garbage input");
+// ホストが正しくても、https以外のスキーム（リンク先に使うとXSSになりうる）は拒否する
+assert.equal(
+  isSupported(
+    "javascript://link.expo2025-wallet.com/%0aalert(1)//?to=0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed&master_currency_id=487"
+  ),
+  false,
+  "isSupported should reject a javascript: URL"
+);
 
 // parseHashportLink の正常系
 const parsed = parseHashportLink(VALID_LINK);

@@ -15,7 +15,10 @@ use thiserror::Error;
 #[cfg_attr(feature = "serde", serde(tag = "kind"))]
 #[non_exhaustive]
 pub enum ParseError {
-    #[error("could not parse as a URL: {message}")]
+    /// URLとしてパースできない、またはホスト以外の形（スキーム・ユーザー情報・
+    /// ポート・パス）が `https://<host>/pay` と一致しない。`message` は
+    /// 人間向けの説明。
+    #[error("invalid URL: {message}")]
     InvalidUrl { message: String },
 
     #[error("unsupported host: {host}")]

@@ -4,12 +4,12 @@ use alloy_primitives::{address, Address};
 /// を防ぐため、サフィックス一致ではなく完全一致で検証する。
 pub const EXPECTED_HOST: &str = "link.expo2025-wallet.com";
 
-/// HashPort Wallet決済リンクを生成する際（EIP-681→HashPortリンク方向）の
-/// スキーム。HashPort Walletが実際に生成したリンクに合わせている。
+/// HashPort Wallet決済リンクのスキーム。HashPort Walletが実際に生成した
+/// リンクに合わせている。リンクの生成と、パース時の検証の両方で使う。
 pub const HASHPORT_LINK_SCHEME: &str = "https";
 
-/// HashPort Wallet決済リンクを生成する際のパス。HashPort Walletが実際に
-/// 生成したリンクに合わせている。
+/// HashPort Wallet決済リンクのパス。HashPort Walletが実際に生成したリンクに
+/// 合わせている。リンクの生成と、パース時の検証（完全一致）の両方で使う。
 pub const HASHPORT_LINK_PATH: &str = "/pay";
 
 // `master_currency_id` の生値。HashPort Wallet側では通貨単体ではなく

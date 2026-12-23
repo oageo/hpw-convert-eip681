@@ -268,7 +268,7 @@ try {
 
 | バリアント | 主な発生箇所 |
 | --- | --- |
-| `InvalidUrl` / `UnsupportedHost` | 順方向: URLとして不正、ホストが `link.expo2025-wallet.com` でない |
+| `InvalidUrl` / `UnsupportedHost` | 順方向: URLとして不正、またはスキームが `https` でない・パスが `/pay` でない・ポートやユーザー情報（`user@`）を含む / ホストが `link.expo2025-wallet.com` でない |
 | `UnsupportedCurrency` | 順方向: 非対応の `master_currency_id` |
 | `MissingParam` | 必須パラメータ（順方向の `to`・`master_currency_id`、逆方向の chain id・`address`）がない |
 | `InvalidAddress` / `InvalidAmount` | 両方向: アドレス・金額が不正 |
